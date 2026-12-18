@@ -206,7 +206,36 @@ onAuthStateChanged(auth,user=>{
    "Email: "+user.email;
  }
 });
+async function loadAdminOrders(){
+  const adminOrders = document.getElementById("adminOrders");
 
+  try {
+    const q = query(
+      collection(db, "orders"),
+      orderBy("createdAt", "desc")
+    );
+
+    const snapshot = await getDocs(q);
+
+    if(snapshot.empty){
+      adminOrders.textContent = "No orders found.";
+      return;
+    }
+
+    adminOrders.textContent = snapshot.docs.map(item => {
+      const o = item.data();
+      return "Order ID: " + item.id +
+        "\nService: " + o.serviceName +
+        "\nLink: " + o.link +
+        "\nQuantity: " + o.quantity +
+        "\nStatus: " + o.status +
+        "\n-------------------";
+    }).join("\n\n");
+
+  } catch(error) {
+    adminOrders.textContent = "Error: " + error.message;
+  }
+}
 document.getElementById("orderForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
